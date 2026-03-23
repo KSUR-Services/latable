@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 export default function CheckoutSuccess() {
   return (
     <div
-      className="min-h-screen flex items-center justify-center px-6"
+      className="min-h-screen flex items-center justify-center px-5 sm:px-6"
       style={{ background: "var(--cream)" }}
     >
       <div className="max-w-lg text-center">
@@ -31,14 +31,14 @@ export default function CheckoutSuccess() {
         </div>
 
         <h1
-          className="text-3xl md:text-4xl font-medium tracking-tight mb-4"
-          style={{ fontFamily: "'Fraunces', serif" }}
+          className="text-2xl sm:text-3xl md:text-4xl font-medium tracking-tight mb-4"
+          style={{ fontFamily: "var(--font-serif)" }}
         >
           You&apos;re in! Welcome to La Table.
         </h1>
 
         <p
-          className="text-lg leading-relaxed mb-8"
+          className="text-base sm:text-lg leading-relaxed mb-8"
           style={{ color: "var(--charcoal-light)" }}
         >
           Your payment was successful. We&apos;re setting up your restaurant
@@ -47,7 +47,7 @@ export default function CheckoutSuccess() {
         </p>
 
         <div
-          className="rounded-xl p-6 mb-8 text-left"
+          className="rounded-xl p-5 sm:p-6 mb-8 text-left"
           style={{
             background: "var(--warm-white)",
             border: "1px solid var(--cream-dark)",
@@ -67,7 +67,7 @@ export default function CheckoutSuccess() {
 
         <a
           href="/"
-          className="text-sm font-medium transition-colors"
+          className="text-sm font-medium transition-colors duration-200 hover:opacity-80"
           style={{ color: "var(--terracotta)" }}
         >
           &larr; Back to La Table

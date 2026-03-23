@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "La Table — Beautiful restaurant websites, in minutes",
+  title: "La Table - Beautiful restaurant websites, in minutes",
   description:
-    "Give your restaurant a stunning, professional website — in minutes, for one price. Menu display, photo gallery, reservation form, and more. Just $49.",
+    "Give your restaurant a stunning, professional website in minutes, for one price. Menu display, photo gallery, reservation form, and more. Just $49.",
   openGraph: {
-    title: "La Table — Beautiful restaurant websites, in minutes",
+    title: "La Table - Beautiful restaurant websites, in minutes",
     description:
-      "Give your restaurant a stunning, professional website — in minutes, for one price. Just $49.",
+      "Give your restaurant a stunning, professional website in minutes, for one price. Just $49.",
     type: "website",
     url: "https://latable.nanocorp.app",
   },

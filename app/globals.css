@@ -1,5 +1,5 @@
-@import "tailwindcss";
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&display=swap');
+@import "tailwindcss";
 
 :root {
   --cream: #FAF7F2;
@@ -42,6 +42,7 @@ body {
 /* Smooth scroll */
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
 }
 
 /* Animations */
@@ -81,11 +82,6 @@ html {
     opacity: 1;
     transform: scale(1);
   }
-}
-
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
 }
 
 .animate-fade-in-up {
@@ -136,18 +132,21 @@ html {
     0 0 0 1px rgba(0,0,0,0.05);
 }
 
+/* Buttons */
 .btn-primary {
   background: var(--terracotta);
   color: white;
-  padding: 16px 36px;
+  padding: 14px 32px;
   border-radius: 100px;
   font-weight: 500;
-  font-size: 1.05rem;
+  font-size: 1rem;
   letter-spacing: -0.01em;
   transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  cursor: pointer;
+  text-decoration: none;
 }
 
 .btn-primary:hover {
@@ -156,21 +155,36 @@ html {
   box-shadow: 0 8px 24px rgba(196, 112, 75, 0.3);
 }
 
+.btn-primary:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(196, 112, 75, 0.2);
+}
+
 .btn-secondary {
   background: transparent;
   color: var(--charcoal);
-  padding: 16px 36px;
+  padding: 14px 32px;
   border-radius: 100px;
   font-weight: 500;
-  font-size: 1.05rem;
+  font-size: 1rem;
   border: 1.5px solid var(--charcoal);
   transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  text-decoration: none;
 }
 
 .btn-secondary:hover {
   background: var(--charcoal);
   color: var(--cream);
   transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(44, 44, 44, 0.15);
+}
+
+.btn-secondary:active {
+  transform: translateY(0);
 }
 
 /* FAQ accordion */
@@ -189,4 +203,22 @@ html {
 }
 .faq-icon {
   transition: transform 0.3s ease;
+}
+
+/* Focus styles for accessibility */
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--terracotta);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Responsive text smoothing */
+@media (max-width: 640px) {
+  .btn-primary,
+  .btn-secondary {
+    padding: 12px 28px;
+    font-size: 0.9375rem;
+  }
 }
