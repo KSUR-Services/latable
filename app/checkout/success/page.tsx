@@ -1,0 +1,78 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Welcome to La Table!",
+  description: "Your payment was successful. Let's get your restaurant online.",
+};
+
+export default function CheckoutSuccess() {
+  return (
+    <div
+      className="min-h-screen flex items-center justify-center px-6"
+      style={{ background: "var(--cream)" }}
+    >
+      <div className="max-w-lg text-center">
+        <div
+          className="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-8"
+          style={{ background: "var(--olive)", opacity: 0.9 }}
+        >
+          <svg
+            width="36"
+            height="36"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="white"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+        </div>
+
+        <h1
+          className="text-3xl md:text-4xl font-medium tracking-tight mb-4"
+          style={{ fontFamily: "'Fraunces', serif" }}
+        >
+          You&apos;re in! Welcome to La Table.
+        </h1>
+
+        <p
+          className="text-lg leading-relaxed mb-8"
+          style={{ color: "var(--charcoal-light)" }}
+        >
+          Your payment was successful. We&apos;re setting up your restaurant
+          website now. You&apos;ll receive an email shortly with instructions to
+          add your menu, photos, and go live.
+        </p>
+
+        <div
+          className="rounded-xl p-6 mb-8 text-left"
+          style={{
+            background: "var(--warm-white)",
+            border: "1px solid var(--cream-dark)",
+          }}
+        >
+          <h3 className="font-semibold mb-3">What happens next:</h3>
+          <ol
+            className="space-y-2 text-sm list-decimal list-inside"
+            style={{ color: "var(--charcoal-light)" }}
+          >
+            <li>Check your email for your login details</li>
+            <li>Add your restaurant info, menu, and photos</li>
+            <li>Preview your site and hit publish</li>
+            <li>Share your new website with customers!</li>
+          </ol>
+        </div>
+
+        <a
+          href="/"
+          className="text-sm font-medium transition-colors"
+          style={{ color: "var(--terracotta)" }}
+        >
+          &larr; Back to La Table
+        </a>
+      </div>
+    </div>
+  );
+}
