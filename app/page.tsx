@@ -4,7 +4,7 @@ import { useState } from "react";
 import { LanguageProvider, useLanguage } from "@/lib/language-context";
 import type { Locale } from "@/lib/translations";
 
-const PAYMENT_LINK = "https://buy.stripe.com/14AeVedhOeXl22m64zeMV08";
+const PAYMENT_LINK = "https://buy.stripe.com/aFafZi1z6cPd36q0KfeMV0a";
 const FREE_SIGNUP_LINK = "/auth/signup";
 
 function LanguageSelector() {

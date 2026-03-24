@@ -131,7 +131,7 @@ export default function DashboardPage() {
 
           {user?.plan !== "pro" && (
             <a
-              href="https://buy.stripe.com/14AeVedhOeXl22m64zeMV08"
+              href="https://buy.stripe.com/aFafZi1z6cPd36q0KfeMV0a"
               className="inline-flex text-sm font-medium px-5 py-2.5 rounded-full text-white transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5"
               style={{ background: "var(--terracotta)" }}
             >
