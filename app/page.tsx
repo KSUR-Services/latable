@@ -5,7 +5,7 @@ import { LanguageProvider, useLanguage } from "@/lib/language-context";
 import type { Locale } from "@/lib/translations";
 
 const PAYMENT_LINK = "https://buy.stripe.com/14AeVedhOeXl22m64zeMV08";
-const FREE_SIGNUP_LINK = "#pricing"; // Points to pricing section for free signup
+const FREE_SIGNUP_LINK = "/auth/signup";
 
 function LanguageSelector() {
   const { locale, setLocale } = useLanguage();
@@ -63,7 +63,14 @@ function Navbar() {
         <div className="flex items-center gap-3">
           <LanguageSelector />
           <a
-            href={PAYMENT_LINK}
+            href="/auth/signin"
+            className="hidden sm:inline-flex text-sm font-medium px-4 py-2 rounded-full transition-colors duration-200"
+            style={{ color: "var(--charcoal-light)" }}
+          >
+            Sign in
+          </a>
+          <a
+            href="/auth/signup"
             className="hidden sm:inline-flex text-sm font-medium px-5 py-2.5 rounded-full transition-all duration-300 text-white hover:shadow-lg hover:-translate-y-0.5"
             style={{ background: "var(--terracotta)" }}
           >
@@ -105,7 +112,7 @@ function Navbar() {
               </a>
             ))}
             <a
-              href={PAYMENT_LINK}
+              href="/auth/signup"
               className="btn-primary text-center justify-center text-sm mt-2"
               onClick={() => setMobileOpen(false)}
             >

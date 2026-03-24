@@ -58,20 +58,29 @@ export default function CheckoutSuccess() {
             className="space-y-2 text-sm list-decimal list-inside"
             style={{ color: "var(--charcoal-light)" }}
           >
-            <li>Check your email for your login details</li>
+            <li>Create your account below to get started</li>
             <li>Add your restaurant info, menu, and photos</li>
             <li>Preview your site and hit publish</li>
             <li>Share your new website with customers!</li>
           </ol>
         </div>
 
-        <a
-          href="/"
-          className="text-sm font-medium transition-colors duration-200 hover:opacity-80"
-          style={{ color: "var(--terracotta)" }}
-        >
-          &larr; Back to La Table
-        </a>
+        <div className="flex flex-col sm:flex-row gap-3 justify-center">
+          <a
+            href="/auth/signup"
+            className="inline-flex items-center justify-center text-sm font-medium px-6 py-3 rounded-full text-white transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5"
+            style={{ background: "var(--terracotta)" }}
+          >
+            Create your account
+          </a>
+          <a
+            href="/"
+            className="inline-flex items-center justify-center text-sm font-medium transition-colors duration-200 hover:opacity-80"
+            style={{ color: "var(--terracotta)" }}
+          >
+            &larr; Back to La Table
+          </a>
+        </div>
       </div>
     </div>
   );
