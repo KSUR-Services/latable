@@ -142,8 +142,8 @@ function Hero() {
             <a href={PAYMENT_LINK} className="btn-primary w-full sm:w-auto text-center justify-center">
               {t.hero.ctaPrimary} <span aria-hidden="true">&rarr;</span>
             </a>
-            <a href="#menu-preview" className="btn-secondary w-full sm:w-auto text-center justify-center">
-              {t.hero.ctaSecondary}
+            <a href="/demo" className="btn-secondary w-full sm:w-auto text-center justify-center">
+              {t.hero.ctaSecondary} <span aria-hidden="true">&rarr;</span>
             </a>
           </div>
 
@@ -382,9 +382,14 @@ function MenuPreview() {
           </div>
         </div>
 
-        <p className="text-center text-xs sm:text-sm mt-4 sm:mt-6" style={{ color: "var(--charcoal-light)" }}>
-          {isFr ? "Exemple de menu : votre site sera tout aussi appetissant" : "Example menu: your site will look just as appetizing"}
-        </p>
+        <div className="text-center mt-6 sm:mt-8">
+          <p className="text-xs sm:text-sm mb-3" style={{ color: "var(--charcoal-light)" }}>
+            {isFr ? "Exemple de menu : votre site sera tout aussi appetissant" : "Example menu: your site will look just as appetizing"}
+          </p>
+          <a href="/demo" className="inline-flex items-center gap-2 text-sm font-semibold transition-all hover:-translate-y-0.5" style={{ color: "var(--terracotta)" }}>
+            {isFr ? "Voir un exemple complet" : "See a full example"} <span aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
       </div>
     </section>
   );

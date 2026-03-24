@@ -36,14 +36,17 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Image data is required" }, { status: 400 });
     }
 
-    // Check size (max ~2MB base64)
     if (image_data.length > 2800000) {
       return NextResponse.json({ error: "Image too large. Max 2MB." }, { status: 400 });
     }
 
+    const maxOrder = await sql`
+      SELECT COALESCE(MAX(sort_order), -1) as max_order FROM photos WHERE user_id = ${session.userId}
+    `;
+
     const result = await sql`
-      INSERT INTO photos (user_id, photo_type, image_data, caption)
-      VALUES (${session.userId}, ${photo_type || "dish"}, ${image_data}, ${caption || ""})
+      INSERT INTO photos (user_id, photo_type, image_data, caption, sort_order)
+      VALUES (${session.userId}, ${photo_type || "dish"}, ${image_data}, ${caption || ""}, ${(maxOrder[0].max_order || 0) + 1})
       RETURNING id, photo_type, image_data, caption, sort_order
     `;
 
@@ -51,6 +54,32 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error("[Photos POST]", error);
     return NextResponse.json({ error: "Failed to upload photo" }, { status: 500 });
+  }
+}
+
+export async function PUT(request: NextRequest) {
+  try {
+    const session = await verifySession();
+    if (!session) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { reorder, items } = await request.json();
+
+    if (reorder && Array.isArray(items)) {
+      for (const item of items) {
+        await sql`
+          UPDATE photos SET sort_order = ${item.sort_order}
+          WHERE id = ${item.id} AND user_id = ${session.userId}
+        `;
+      }
+      return NextResponse.json({ success: true });
+    }
+
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  } catch (error) {
+    console.error("[Photos PUT]", error);
+    return NextResponse.json({ error: "Failed to reorder" }, { status: 500 });
   }
 }
 
