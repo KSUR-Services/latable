@@ -38,6 +38,18 @@ export default async function RestaurantPage({ params }: Props) {
 
   const restaurant = users[0];
 
+  // Safely parse JSONB fields that may have been double-encoded as strings
+  const safeArray = (val: unknown): string[] => {
+    if (Array.isArray(val)) return val;
+    if (typeof val === "string") { try { const p = JSON.parse(val); if (Array.isArray(p)) return p; } catch {} }
+    return [];
+  };
+  const safeObject = (val: unknown): Record<string, unknown> => {
+    if (val && typeof val === "object" && !Array.isArray(val)) return val as Record<string, unknown>;
+    if (typeof val === "string") { try { const p = JSON.parse(val); if (p && typeof p === "object") return p; } catch {} }
+    return {};
+  };
+
   const menuItems = await sql`
     SELECT id, name, description, price, category, image_data, sort_order
     FROM menu_items WHERE user_id = ${restaurant.id}
@@ -59,15 +71,15 @@ export default async function RestaurantPage({ params }: Props) {
         phone: restaurant.phone,
         description: restaurant.description,
         tagline: restaurant.tagline,
-        hours: restaurant.hours || {},
+        hours: safeObject(restaurant.hours) as Record<string, { open: string; close: string; closed?: boolean }>,
         slug: restaurant.slug,
         hero_image: restaurant.hero_image,
         reservations_enabled: restaurant.reservations_enabled,
-        max_party_size: restaurant.max_party_size,
-        available_days: restaurant.available_days || [],
-        time_slots: restaurant.time_slots || [],
+        max_party_size: restaurant.max_party_size || 10,
+        available_days: safeArray(restaurant.available_days),
+        time_slots: safeArray(restaurant.time_slots),
         page_layout: restaurant.page_layout || "classic",
-        nav_sections: restaurant.nav_sections || [],
+        nav_sections: (Array.isArray(restaurant.nav_sections) ? restaurant.nav_sections : []) as { id: string; label_en: string; label_fr: string; active: boolean }[],
       }}
       menuItems={menuItems.map((i: Record<string, unknown>) => ({
         id: i.id as number,

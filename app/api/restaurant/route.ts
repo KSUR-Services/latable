@@ -60,15 +60,15 @@ export async function PUT(request: NextRequest) {
           phone = ${phone || null},
           description = ${description || null},
           tagline = ${tagline || null},
-          hours = ${JSON.stringify(hours || {})},
+          hours = ${sql.json(hours || {})},
           slug = ${cleanSlug},
           hero_image = ${hero_image || null},
           reservations_enabled = ${reservations_enabled ?? false},
           max_party_size = ${max_party_size ?? 10},
-          available_days = ${JSON.stringify(available_days || [])},
-          time_slots = ${JSON.stringify(time_slots || [])},
+          available_days = ${sql.json(available_days || [])},
+          time_slots = ${sql.json(time_slots || [])},
           page_layout = ${page_layout || 'classic'},
-          nav_sections = ${JSON.stringify(nav_sections || [])},
+          nav_sections = ${sql.json(nav_sections || [])},
           updated_at = now()
         WHERE id = ${session.userId}
       `;
@@ -81,14 +81,14 @@ export async function PUT(request: NextRequest) {
           phone = ${phone || null},
           description = ${description || null},
           tagline = ${tagline || null},
-          hours = ${JSON.stringify(hours || {})},
+          hours = ${sql.json(hours || {})},
           hero_image = ${hero_image || null},
           reservations_enabled = ${reservations_enabled ?? false},
           max_party_size = ${max_party_size ?? 10},
-          available_days = ${JSON.stringify(available_days || [])},
-          time_slots = ${JSON.stringify(time_slots || [])},
+          available_days = ${sql.json(available_days || [])},
+          time_slots = ${sql.json(time_slots || [])},
           page_layout = ${page_layout || 'classic'},
-          nav_sections = ${JSON.stringify(nav_sections || [])},
+          nav_sections = ${sql.json(nav_sections || [])},
           updated_at = now()
         WHERE id = ${session.userId}
       `;
