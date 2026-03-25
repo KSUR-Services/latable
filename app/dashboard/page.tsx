@@ -192,10 +192,10 @@ export default function DashboardPage() {
         published: r.published, hero_image: r.hero_image,
         reservations_enabled: r.reservations_enabled,
         max_party_size: r.max_party_size,
-        available_days: r.available_days || DAYS,
-        time_slots: r.time_slots || DEFAULT_TIME_SLOTS,
+        available_days: Array.isArray(r.available_days) ? r.available_days : DAYS,
+        time_slots: Array.isArray(r.time_slots) ? r.time_slots : DEFAULT_TIME_SLOTS,
         page_layout: r.page_layout || "classic",
-        nav_sections: r.nav_sections || [],
+        nav_sections: Array.isArray(r.nav_sections) ? r.nav_sections : [],
       });
       setForm({
         restaurant_name: r.restaurant_name || "",
@@ -205,13 +205,13 @@ export default function DashboardPage() {
         description: r.description || "",
         tagline: r.tagline || "",
         slug: r.slug || "",
-        hours: r.hours || {},
+        hours: (r.hours && typeof r.hours === "object" && !Array.isArray(r.hours)) ? r.hours : {},
       });
       setResForm({
         reservations_enabled: r.reservations_enabled || false,
         max_party_size: r.max_party_size || 10,
-        available_days: r.available_days || [...DAYS],
-        time_slots: r.time_slots || [...DEFAULT_TIME_SLOTS],
+        available_days: Array.isArray(r.available_days) ? [...r.available_days] : [...DAYS],
+        time_slots: Array.isArray(r.time_slots) ? [...r.time_slots] : [...DEFAULT_TIME_SLOTS],
       });
       setPageLayout(r.page_layout || "classic");
       setNavSections(r.nav_sections && r.nav_sections.length > 0 ? r.nav_sections : [...DEFAULT_NAV_SECTIONS]);
