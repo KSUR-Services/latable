@@ -30,7 +30,7 @@ export default async function RestaurantPage({ params }: Props) {
   const users = await sql`
     SELECT id, restaurant_name, cuisine_type, address, phone, description, tagline,
            hours, slug, hero_image, reservations_enabled, max_party_size,
-           available_days, time_slots
+           available_days, time_slots, page_layout, nav_sections
     FROM users WHERE slug = ${slug} AND published = true
   `;
 
@@ -66,6 +66,8 @@ export default async function RestaurantPage({ params }: Props) {
         max_party_size: restaurant.max_party_size,
         available_days: restaurant.available_days || [],
         time_slots: restaurant.time_slots || [],
+        page_layout: restaurant.page_layout || "classic",
+        nav_sections: restaurant.nav_sections || [],
       }}
       menuItems={menuItems.map((i: Record<string, unknown>) => ({
         id: i.id as number,

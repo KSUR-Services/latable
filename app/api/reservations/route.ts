@@ -64,3 +64,33 @@ export async function GET() {
     return NextResponse.json({ error: "Failed to load reservations" }, { status: 500 });
   }
 }
+
+// Dashboard: update reservation status
+export async function PUT(request: NextRequest) {
+  try {
+    const session = await verifySession();
+    if (!session) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { id, status } = await request.json();
+    if (!id || !status) {
+      return NextResponse.json({ error: "ID and status are required" }, { status: 400 });
+    }
+
+    const validStatuses = ["pending", "confirmed", "cancelled"];
+    if (!validStatuses.includes(status)) {
+      return NextResponse.json({ error: "Invalid status" }, { status: 400 });
+    }
+
+    await sql`
+      UPDATE reservations SET status = ${status}
+      WHERE id = ${id} AND restaurant_user_id = ${session.userId}
+    `;
+
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error("[Reservations PUT]", error);
+    return NextResponse.json({ error: "Failed to update reservation" }, { status: 500 });
+  }
+}

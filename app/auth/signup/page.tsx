@@ -89,18 +89,7 @@ export default function SignUpPage() {
               value={restaurantName}
               onChange={(e) => setRestaurantName(e.target.value)}
               placeholder="e.g. Cafe Lyon"
-              className="w-full px-4 py-3 rounded-lg text-sm transition-all duration-200 outline-none"
-              style={{
-                background: "var(--warm-white)",
-                border: "1.5px solid var(--cream-dark)",
-                color: "var(--charcoal)",
-              }}
-              onFocus={(e) =>
-                (e.target.style.borderColor = "var(--terracotta)")
-              }
-              onBlur={(e) =>
-                (e.target.style.borderColor = "var(--cream-dark)")
-              }
+              className="lt-input w-full"
             />
           </div>
 
@@ -118,18 +107,7 @@ export default function SignUpPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@restaurant.com"
-              className="w-full px-4 py-3 rounded-lg text-sm transition-all duration-200 outline-none"
-              style={{
-                background: "var(--warm-white)",
-                border: "1.5px solid var(--cream-dark)",
-                color: "var(--charcoal)",
-              }}
-              onFocus={(e) =>
-                (e.target.style.borderColor = "var(--terracotta)")
-              }
-              onBlur={(e) =>
-                (e.target.style.borderColor = "var(--cream-dark)")
-              }
+              className="lt-input w-full"
             />
           </div>
 
@@ -148,18 +126,7 @@ export default function SignUpPage() {
               onChange={(e) => setPassword(e.target.value)}
               placeholder="At least 8 characters"
               minLength={8}
-              className="w-full px-4 py-3 rounded-lg text-sm transition-all duration-200 outline-none"
-              style={{
-                background: "var(--warm-white)",
-                border: "1.5px solid var(--cream-dark)",
-                color: "var(--charcoal)",
-              }}
-              onFocus={(e) =>
-                (e.target.style.borderColor = "var(--terracotta)")
-              }
-              onBlur={(e) =>
-                (e.target.style.borderColor = "var(--cream-dark)")
-              }
+              className="lt-input w-full"
             />
           </div>
 

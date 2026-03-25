@@ -12,7 +12,7 @@ export async function GET() {
     const rows = await sql`
       SELECT id, email, restaurant_name, cuisine_type, address, phone, description, tagline,
              hours, slug, published, hero_image, reservations_enabled, max_party_size,
-             available_days, time_slots, plan
+             available_days, time_slots, plan, page_layout, nav_sections
       FROM users WHERE id = ${session.userId}
     `;
 
@@ -38,7 +38,7 @@ export async function PUT(request: NextRequest) {
     const {
       restaurant_name, cuisine_type, address, phone, description, tagline,
       hours, slug, hero_image, reservations_enabled, max_party_size,
-      available_days, time_slots
+      available_days, time_slots, page_layout, nav_sections
     } = body;
 
     // Validate slug uniqueness if provided
@@ -67,6 +67,8 @@ export async function PUT(request: NextRequest) {
           max_party_size = ${max_party_size ?? 10},
           available_days = ${JSON.stringify(available_days || [])},
           time_slots = ${JSON.stringify(time_slots || [])},
+          page_layout = ${page_layout || 'classic'},
+          nav_sections = ${JSON.stringify(nav_sections || [])},
           updated_at = now()
         WHERE id = ${session.userId}
       `;
@@ -85,6 +87,8 @@ export async function PUT(request: NextRequest) {
           max_party_size = ${max_party_size ?? 10},
           available_days = ${JSON.stringify(available_days || [])},
           time_slots = ${JSON.stringify(time_slots || [])},
+          page_layout = ${page_layout || 'classic'},
+          nav_sections = ${JSON.stringify(nav_sections || [])},
           updated_at = now()
         WHERE id = ${session.userId}
       `;

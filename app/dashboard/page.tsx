@@ -25,6 +25,15 @@ interface User {
   max_party_size: number;
   available_days: string[];
   time_slots: string[];
+  page_layout: string;
+  nav_sections: NavSection[];
+}
+
+interface NavSection {
+  id: string;
+  label_en: string;
+  label_fr: string;
+  active: boolean;
 }
 
 interface MenuItem {
@@ -58,13 +67,27 @@ interface Reservation {
   created_at: string;
 }
 
-type Tab = "info" | "menu" | "photos" | "reservations" | "preview";
+type Tab = "info" | "menu" | "photos" | "reservations" | "design" | "preview";
 
 const PAYMENT_LINK = "https://buy.stripe.com/aFafZi1z6cPd36q0KfeMV0a";
 const CATEGORIES = ["Starter", "Main", "Dessert", "Drink", "Side", "Special"];
 const DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
 const DAY_LABELS: Record<string, string> = { monday: "Mon", tuesday: "Tue", wednesday: "Wed", thursday: "Thu", friday: "Fri", saturday: "Sat", sunday: "Sun" };
 const DEFAULT_TIME_SLOTS = ["12:00", "12:30", "13:00", "13:30", "19:00", "19:30", "20:00", "20:30", "21:00"];
+
+const DEFAULT_NAV_SECTIONS: NavSection[] = [
+  { id: "menu", label_en: "Menu", label_fr: "Carte", active: true },
+  { id: "gallery", label_en: "Gallery", label_fr: "Galerie", active: true },
+  { id: "reserve", label_en: "Reservations", label_fr: "R\u00e9servations", active: true },
+  { id: "hours", label_en: "Hours", label_fr: "Horaires", active: true },
+  { id: "contact", label_en: "Contact", label_fr: "Contact", active: true },
+];
+
+const LAYOUTS = [
+  { id: "classic", name: "Classic", description: "Centered, elegant layout with traditional menu styling", heroDesc: "Centered hero, classic menu dotted lines, featured gallery" },
+  { id: "modern", name: "Modern", description: "Full-height hero, left-aligned text, card-based menu", heroDesc: "Full-screen hero, card grid menu, 3-column gallery" },
+  { id: "minimal", name: "Minimal", description: "Compact hero, clean dividers, tight photo grid", heroDesc: "Short hero, minimal dividers, 4-column compact gallery" },
+];
 
 /* ------------------------------------------------------------------ */
 /* Helpers                                                             */
@@ -144,6 +167,10 @@ export default function DashboardPage() {
   const [resLoading, setResLoading] = useState(false);
   const [newSlot, setNewSlot] = useState("");
 
+  // Design state
+  const [pageLayout, setPageLayout] = useState("classic");
+  const [navSections, setNavSections] = useState<NavSection[]>([...DEFAULT_NAV_SECTIONS]);
+
   // Publish state
   const [publishing, setPublishing] = useState(false);
 
@@ -167,6 +194,8 @@ export default function DashboardPage() {
         max_party_size: r.max_party_size,
         available_days: r.available_days || DAYS,
         time_slots: r.time_slots || DEFAULT_TIME_SLOTS,
+        page_layout: r.page_layout || "classic",
+        nav_sections: r.nav_sections || [],
       });
       setForm({
         restaurant_name: r.restaurant_name || "",
@@ -184,6 +213,8 @@ export default function DashboardPage() {
         available_days: r.available_days || [...DAYS],
         time_slots: r.time_slots || [...DEFAULT_TIME_SLOTS],
       });
+      setPageLayout(r.page_layout || "classic");
+      setNavSections(r.nav_sections && r.nav_sections.length > 0 ? r.nav_sections : [...DEFAULT_NAV_SECTIONS]);
     } catch {}
   }, []);
 
@@ -221,7 +252,7 @@ export default function DashboardPage() {
     setSaving(true);
     setSaveMsg("");
     try {
-      const payload = { ...form, slug: form.slug || slugify(form.restaurant_name) };
+      const payload = { ...form, slug: form.slug || slugify(form.restaurant_name), page_layout: pageLayout, nav_sections: navSections };
       const res = await fetch("/api/restaurant", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const data = await res.json();
       if (res.ok) { setSaveMsg("Saved!"); loadRestaurant(); setTimeout(() => setSaveMsg(""), 2000); }
@@ -236,9 +267,23 @@ export default function DashboardPage() {
     try {
       const res = await fetch("/api/restaurant", {
         method: "PUT", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, ...resForm }),
+        body: JSON.stringify({ ...form, ...resForm, page_layout: pageLayout, nav_sections: navSections }),
       });
       if (res.ok) { setSaveMsg("Settings saved!"); loadRestaurant(); setTimeout(() => setSaveMsg(""), 2000); }
+      else { const d = await res.json(); setSaveMsg(d.error || "Error"); }
+    } catch { setSaveMsg("Error saving"); }
+    setSaving(false);
+  }
+
+  async function handleSaveDesign() {
+    setSaving(true);
+    setSaveMsg("");
+    try {
+      const res = await fetch("/api/restaurant", {
+        method: "PUT", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...form, ...resForm, page_layout: pageLayout, nav_sections: navSections }),
+      });
+      if (res.ok) { setSaveMsg("Design saved!"); loadRestaurant(); setTimeout(() => setSaveMsg(""), 2000); }
       else { const d = await res.json(); setSaveMsg(d.error || "Error"); }
     } catch { setSaveMsg("Error saving"); }
     setSaving(false);
@@ -250,11 +295,21 @@ export default function DashboardPage() {
       setSaving(true);
       await fetch("/api/restaurant", {
         method: "PUT", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, hero_image: compressed }),
+        body: JSON.stringify({ ...form, hero_image: compressed, page_layout: pageLayout, nav_sections: navSections }),
       });
       loadRestaurant();
       setSaving(false);
     } catch { setSaving(false); }
+  }
+
+  async function handleUpdateReservationStatus(id: number, status: string) {
+    try {
+      await fetch("/api/reservations", {
+        method: "PUT", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, status }),
+      });
+      setReservations(prev => prev.map(r => r.id === id ? { ...r, status } : r));
+    } catch {}
   }
 
   // Menu handlers
@@ -305,7 +360,6 @@ export default function DashboardPage() {
     try { await fetch("/api/menu", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) }); setMenuItems(prev => prev.filter(i => i.id !== id)); } catch {}
   }
 
-  // Drag reorder for menu items
   function handleMenuDragStart(id: number) { setDragItem(id); }
   async function handleMenuDrop(targetId: number) {
     if (dragItem === null || dragItem === targetId) { setDragItem(null); return; }
@@ -387,8 +441,7 @@ export default function DashboardPage() {
     );
   }
 
-  const inputCls = "w-full px-3 py-2.5 rounded-lg text-sm outline-none transition-colors";
-  const inputStyle = { background: "var(--warm-white)", border: "1.5px solid var(--cream-dark)", color: "var(--charcoal)" };
+  const inputCls = "lt-input w-full";
   const cardStyle = { background: "var(--warm-white)", border: "1px solid var(--cream-dark)" };
   const siteUrl = user?.slug ? `https://latable.nanocorp.app/r/${user.slug}` : null;
 
@@ -397,6 +450,7 @@ export default function DashboardPage() {
     { key: "menu", label: "Menu", icon: "M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" },
     { key: "photos", label: "Photos", icon: "M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" },
     { key: "reservations", label: "Reservations", icon: "M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" },
+    { key: "design", label: "Design", icon: "M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" },
     { key: "preview", label: "Preview", icon: "M15 12a3 3 0 11-6 0 3 3 0 016 0z M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" },
   ];
 
@@ -522,32 +576,32 @@ export default function DashboardPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-medium mb-1.5">Restaurant name *</label>
-                    <input value={form.restaurant_name} onChange={e => setForm(f => ({ ...f, restaurant_name: e.target.value }))} required placeholder="My Restaurant" className={inputCls} style={inputStyle} />
+                    <input value={form.restaurant_name} onChange={e => setForm(f => ({ ...f, restaurant_name: e.target.value }))} required placeholder="My Restaurant" className={inputCls} />
                   </div>
                   <div>
                     <label className="block text-xs font-medium mb-1.5">Cuisine type</label>
-                    <input value={form.cuisine_type} onChange={e => setForm(f => ({ ...f, cuisine_type: e.target.value }))} placeholder="French Bistro, Italian, etc." className={inputCls} style={inputStyle} />
+                    <input value={form.cuisine_type} onChange={e => setForm(f => ({ ...f, cuisine_type: e.target.value }))} placeholder="French Bistro, Italian, etc." className={inputCls} />
                   </div>
                 </div>
 
                 <div>
                   <label className="block text-xs font-medium mb-1.5">Tagline</label>
-                  <input value={form.tagline} onChange={e => setForm(f => ({ ...f, tagline: e.target.value }))} placeholder="A short catchy phrase for your restaurant" className={inputCls} style={inputStyle} />
+                  <input value={form.tagline} onChange={e => setForm(f => ({ ...f, tagline: e.target.value }))} placeholder="A short catchy phrase for your restaurant" className={inputCls} />
                 </div>
 
                 <div>
                   <label className="block text-xs font-medium mb-1.5">Description</label>
-                  <textarea value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="Tell your customers about your restaurant..." rows={3} className={inputCls + " resize-none"} style={inputStyle} />
+                  <textarea value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="Tell your customers about your restaurant..." rows={3} className={inputCls + " resize-none"} />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-medium mb-1.5">Address</label>
-                    <input value={form.address} onChange={e => setForm(f => ({ ...f, address: e.target.value }))} placeholder="123 Main St, City" className={inputCls} style={inputStyle} />
+                    <input value={form.address} onChange={e => setForm(f => ({ ...f, address: e.target.value }))} placeholder="123 Main St, City" className={inputCls} />
                   </div>
                   <div>
                     <label className="block text-xs font-medium mb-1.5">Phone</label>
-                    <input value={form.phone} onChange={e => setForm(f => ({ ...f, phone: e.target.value }))} placeholder="+1 (555) 000-0000" className={inputCls} style={inputStyle} />
+                    <input value={form.phone} onChange={e => setForm(f => ({ ...f, phone: e.target.value }))} placeholder="+1 (555) 000-0000" className={inputCls} />
                   </div>
                 </div>
 
@@ -555,7 +609,7 @@ export default function DashboardPage() {
                   <label className="block text-xs font-medium mb-1.5">Website URL slug</label>
                   <div className="flex items-center gap-0">
                     <span className="text-xs px-3 py-2.5 rounded-l-lg shrink-0" style={{ background: "var(--cream-dark)", color: "var(--charcoal-light)", border: "1.5px solid var(--cream-dark)", borderRight: "none" }}>latable.nanocorp.app/r/</span>
-                    <input value={form.slug} onChange={e => setForm(f => ({ ...f, slug: slugify(e.target.value) }))} placeholder={slugify(form.restaurant_name || "my-restaurant")} className={inputCls + " rounded-l-none"} style={inputStyle} />
+                    <input value={form.slug} onChange={e => setForm(f => ({ ...f, slug: slugify(e.target.value) }))} placeholder={slugify(form.restaurant_name || "my-restaurant")} className={inputCls + " rounded-l-none"} />
                   </div>
                 </div>
               </div>
@@ -569,19 +623,19 @@ export default function DashboardPage() {
                     return (
                       <div key={day} className="flex items-center gap-3 flex-wrap">
                         <span className="w-12 text-xs font-medium capitalize">{DAY_LABELS[day]}</span>
-                        <label className="flex items-center gap-1.5 cursor-pointer">
+                        <label className="lt-checkbox-label">
                           <input type="checkbox" checked={!h.closed}
                             onChange={e => setForm(f => ({ ...f, hours: { ...f.hours, [day]: { ...h, closed: !e.target.checked } } }))}
-                            className="w-4 h-4 rounded accent-[var(--terracotta)]" />
+                            className="lt-checkbox" />
                           <span className="text-xs" style={{ color: "var(--charcoal-light)" }}>Open</span>
                         </label>
                         {!h.closed && (
                           <>
                             <input type="time" value={h.open} onChange={e => setForm(f => ({ ...f, hours: { ...f.hours, [day]: { ...h, open: e.target.value } } }))}
-                              className="text-xs px-2 py-1.5 rounded" style={inputStyle} />
+                              className="lt-input text-xs !px-2 !py-1.5 !rounded-lg" />
                             <span className="text-xs" style={{ color: "var(--charcoal-light)" }}>to</span>
                             <input type="time" value={h.close} onChange={e => setForm(f => ({ ...f, hours: { ...f.hours, [day]: { ...h, close: e.target.value } } }))}
-                              className="text-xs px-2 py-1.5 rounded" style={inputStyle} />
+                              className="lt-input text-xs !px-2 !py-1.5 !rounded-lg" />
                           </>
                         )}
                         {h.closed && <span className="text-xs italic" style={{ color: "var(--charcoal-light)" }}>Closed</span>}
@@ -614,28 +668,28 @@ export default function DashboardPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-medium mb-1">Name *</label>
-                      <input value={menuForm.name} onChange={e => setMenuForm(f => ({ ...f, name: e.target.value }))} required placeholder="e.g. Steak Frites" className={inputCls} style={inputStyle} />
+                      <input value={menuForm.name} onChange={e => setMenuForm(f => ({ ...f, name: e.target.value }))} required placeholder="e.g. Steak Frites" className={inputCls} />
                     </div>
                     <div>
                       <label className="block text-xs font-medium mb-1">Price</label>
-                      <input value={menuForm.price} onChange={e => setMenuForm(f => ({ ...f, price: e.target.value }))} placeholder="e.g. $24" className={inputCls} style={inputStyle} />
+                      <input value={menuForm.price} onChange={e => setMenuForm(f => ({ ...f, price: e.target.value }))} placeholder="e.g. $24" className={inputCls} />
                     </div>
                   </div>
                   <div>
                     <label className="block text-xs font-medium mb-1">Description</label>
-                    <input value={menuForm.description} onChange={e => setMenuForm(f => ({ ...f, description: e.target.value }))} placeholder="Short description" className={inputCls} style={inputStyle} />
+                    <input value={menuForm.description} onChange={e => setMenuForm(f => ({ ...f, description: e.target.value }))} placeholder="Short description" className={inputCls} />
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-medium mb-1">Category</label>
-                      <select value={menuForm.category} onChange={e => setMenuForm(f => ({ ...f, category: e.target.value }))} className={inputCls} style={inputStyle}>
+                      <select value={menuForm.category} onChange={e => setMenuForm(f => ({ ...f, category: e.target.value }))} className="lt-select w-full">
                         {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
                       </select>
                     </div>
                     <div>
                       <label className="block text-xs font-medium mb-1">Photo (optional)</label>
                       <input ref={menuImageRef} type="file" accept="image/*" className="hidden" onChange={e => { if (e.target.files?.[0]) compressImage(e.target.files[0], 400, 0.6).then(d => setMenuForm(f => ({ ...f, image_data: d }))); }} />
-                      <button type="button" onClick={() => menuImageRef.current?.click()} className={inputCls + " text-left"} style={inputStyle}>
+                      <button type="button" onClick={() => menuImageRef.current?.click()} className={inputCls + " text-left"}>
                         {menuForm.image_data ? "Image selected" : "Choose image..."}
                       </button>
                     </div>
@@ -765,10 +819,10 @@ export default function DashboardPage() {
               <div className="rounded-xl p-5 sm:p-6" style={cardStyle}>
                 <h2 className="text-lg font-medium mb-4" style={{ fontFamily: "var(--font-serif)" }}>Reservation Settings</h2>
 
-                <label className="flex items-center gap-3 mb-4 cursor-pointer">
+                <label className="lt-checkbox-label mb-4">
                   <input type="checkbox" checked={resForm.reservations_enabled}
                     onChange={e => setResForm(f => ({ ...f, reservations_enabled: e.target.checked }))}
-                    className="w-5 h-5 rounded accent-[var(--terracotta)]" />
+                    className="lt-checkbox" />
                   <span className="text-sm font-medium">Enable reservation requests</span>
                 </label>
 
@@ -778,7 +832,7 @@ export default function DashboardPage() {
                       <label className="block text-xs font-medium mb-1.5">Maximum party size</label>
                       <input type="number" min={1} max={50} value={resForm.max_party_size}
                         onChange={e => setResForm(f => ({ ...f, max_party_size: parseInt(e.target.value) || 10 }))}
-                        className={inputCls + " max-w-[120px]"} style={inputStyle} />
+                        className={inputCls + " max-w-[120px]"} />
                     </div>
 
                     <div>
@@ -814,7 +868,7 @@ export default function DashboardPage() {
                         ))}
                       </div>
                       <div className="flex gap-2">
-                        <input type="time" value={newSlot} onChange={e => setNewSlot(e.target.value)} className="text-xs px-2 py-1.5 rounded" style={inputStyle} />
+                        <input type="time" value={newSlot} onChange={e => setNewSlot(e.target.value)} className="lt-input text-xs !px-2 !py-1.5 !rounded-lg" />
                         <button type="button" onClick={() => { if (newSlot && !resForm.time_slots.includes(newSlot)) { setResForm(f => ({ ...f, time_slots: [...f.time_slots, newSlot] })); setNewSlot(""); } }}
                           className="text-xs font-medium px-3 py-1.5 rounded-full" style={{ background: "var(--cream-dark)" }}>
                           Add slot
@@ -832,30 +886,150 @@ export default function DashboardPage() {
 
               {/* Reservation list */}
               <div className="rounded-xl p-5 sm:p-6" style={cardStyle}>
-                <h2 className="text-lg font-medium mb-4" style={{ fontFamily: "var(--font-serif)" }}>Upcoming Reservations</h2>
+                <h2 className="text-lg font-medium mb-4" style={{ fontFamily: "var(--font-serif)" }}>Incoming Reservations</h2>
                 {resLoading ? (
                   <p className="text-sm text-center py-4" style={{ color: "var(--charcoal-light)" }}>Loading...</p>
                 ) : reservations.length === 0 ? (
                   <p className="text-sm text-center py-6" style={{ color: "var(--charcoal-light)" }}>No reservations yet</p>
                 ) : (
-                  <div className="space-y-2">
+                  <div className="space-y-3">
                     {reservations.map(r => (
-                      <div key={r.id} className="flex items-center gap-3 p-3 rounded-lg" style={{ background: "var(--cream)" }}>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium">{r.guest_name}</p>
-                          <p className="text-xs" style={{ color: "var(--charcoal-light)" }}>
-                            {r.reservation_date} at {r.reservation_time} &middot; {r.party_size} guests
-                          </p>
+                      <div key={r.id} className="p-4 rounded-xl" style={{ background: "var(--cream)" }}>
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-semibold">{r.guest_name}</p>
+                            <p className="text-xs mt-0.5" style={{ color: "var(--charcoal-light)" }}>
+                              {r.reservation_date} at {r.reservation_time} &middot; {r.party_size} guest{r.party_size !== 1 ? "s" : ""}
+                            </p>
+                            {r.guest_email && <p className="text-xs mt-0.5" style={{ color: "var(--charcoal-light)" }}>{r.guest_email}</p>}
+                            {r.guest_phone && <p className="text-xs mt-0.5" style={{ color: "var(--charcoal-light)" }}>{r.guest_phone}</p>}
+                            {r.notes && <p className="text-xs mt-1 italic" style={{ color: "var(--charcoal-light)" }}>&ldquo;{r.notes}&rdquo;</p>}
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <select
+                              value={r.status}
+                              onChange={e => handleUpdateReservationStatus(r.id, e.target.value)}
+                              className="lt-select text-xs !py-1 !px-2 !rounded-lg"
+                            >
+                              <option value="pending">Pending</option>
+                              <option value="confirmed">Confirmed</option>
+                              <option value="cancelled">Cancelled</option>
+                            </select>
+                          </div>
                         </div>
-                        <span className="text-xs px-2 py-0.5 rounded-full capitalize" style={{
-                          background: r.status === "confirmed" ? "#D1FAE5" : "var(--gold-light)",
-                          color: r.status === "confirmed" ? "#065F46" : "var(--charcoal)",
-                        }}>{r.status}</span>
                       </div>
                     ))}
                   </div>
                 )}
               </div>
+            </div>
+          )}
+
+          {/* ============ DESIGN TAB ============ */}
+          {tab === "design" && (
+            <div className="space-y-6">
+              {/* Layout Picker */}
+              <div className="rounded-xl p-5 sm:p-6" style={cardStyle}>
+                <h2 className="text-lg font-medium mb-4" style={{ fontFamily: "var(--font-serif)" }}>Page Layout</h2>
+                <p className="text-xs mb-4" style={{ color: "var(--charcoal-light)" }}>Choose how your restaurant page looks to visitors.</p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {LAYOUTS.map(l => (
+                    <button key={l.id} type="button" onClick={() => setPageLayout(l.id)}
+                      className="text-left p-4 rounded-xl transition-all"
+                      style={{
+                        border: pageLayout === l.id ? "2px solid var(--terracotta)" : "2px solid var(--cream-dark)",
+                        background: pageLayout === l.id ? "var(--warm-white)" : "transparent",
+                      }}>
+                      {/* Layout Preview */}
+                      <div className="rounded-lg overflow-hidden mb-3 aspect-[4/3]" style={{ background: "var(--cream-dark)" }}>
+                        <div className="w-full h-full flex flex-col">
+                          {/* Mini hero */}
+                          <div className={`bg-gray-700 flex items-end ${l.id === "modern" ? "h-2/3" : l.id === "minimal" ? "h-1/4" : "h-2/5"}`}>
+                            <div className={`p-2 ${l.id === "modern" ? "text-left" : "text-center w-full"}`}>
+                              <div className="w-8 h-1 bg-white/60 rounded mb-1" style={l.id === "modern" ? {} : { margin: "0 auto 4px auto" }} />
+                              <div className="w-12 h-0.5 bg-white/40 rounded" style={l.id === "modern" ? {} : { margin: "0 auto" }} />
+                            </div>
+                          </div>
+                          {/* Mini content */}
+                          <div className="flex-1 p-2 space-y-1" style={{ background: "var(--cream)" }}>
+                            {l.id === "modern" ? (
+                              <div className="grid grid-cols-2 gap-1">
+                                <div className="h-3 rounded bg-white" /><div className="h-3 rounded bg-white" />
+                                <div className="h-3 rounded bg-white" /><div className="h-3 rounded bg-white" />
+                              </div>
+                            ) : l.id === "minimal" ? (
+                              <>
+                                <div className="h-2 w-full rounded bg-white/60" />
+                                <div className="h-2 w-3/4 rounded bg-white/40" />
+                                <div className="h-2 w-full rounded bg-white/60" />
+                              </>
+                            ) : (
+                              <>
+                                <div className="h-2 w-3/4 rounded bg-white/60 mx-auto" />
+                                <div className="h-2 w-1/2 rounded bg-white/40 mx-auto" />
+                                <div className="h-2 w-2/3 rounded bg-white/60 mx-auto" />
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      <h3 className="text-sm font-semibold mb-1" style={{ color: pageLayout === l.id ? "var(--terracotta)" : "var(--charcoal)" }}>{l.name}</h3>
+                      <p className="text-xs leading-relaxed" style={{ color: "var(--charcoal-light)" }}>{l.description}</p>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Navigation Sections */}
+              <div className="rounded-xl p-5 sm:p-6" style={cardStyle}>
+                <h2 className="text-lg font-medium mb-4" style={{ fontFamily: "var(--font-serif)" }}>Navigation Sections</h2>
+                <p className="text-xs mb-4" style={{ color: "var(--charcoal-light)" }}>Toggle sections on/off and rename them. These appear in the side navigation on your page.</p>
+
+                <div className="space-y-3">
+                  {navSections.map((section, idx) => (
+                    <div key={section.id} className="flex items-center gap-3 p-3 rounded-xl" style={{ background: "var(--cream)" }}>
+                      <label className="lt-checkbox-label shrink-0">
+                        <input type="checkbox" checked={section.active}
+                          onChange={e => {
+                            const updated = [...navSections];
+                            updated[idx] = { ...updated[idx], active: e.target.checked };
+                            setNavSections(updated);
+                          }}
+                          className="lt-checkbox" />
+                      </label>
+                      <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div>
+                          <label className="text-[10px] uppercase tracking-wider font-medium block mb-0.5" style={{ color: "var(--charcoal-light)" }}>English</label>
+                          <input value={section.label_en}
+                            onChange={e => {
+                              const updated = [...navSections];
+                              updated[idx] = { ...updated[idx], label_en: e.target.value };
+                              setNavSections(updated);
+                            }}
+                            className="lt-input w-full text-xs !py-1.5 !px-2" />
+                        </div>
+                        <div>
+                          <label className="text-[10px] uppercase tracking-wider font-medium block mb-0.5" style={{ color: "var(--charcoal-light)" }}>French</label>
+                          <input value={section.label_fr}
+                            onChange={e => {
+                              const updated = [...navSections];
+                              updated[idx] = { ...updated[idx], label_fr: e.target.value };
+                              setNavSections(updated);
+                            }}
+                            className="lt-input w-full text-xs !py-1.5 !px-2" />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <button type="button" onClick={handleSaveDesign} disabled={saving}
+                className="btn-primary !text-sm !px-6 !py-2.5 disabled:opacity-60">
+                {saving ? "Saving..." : "Save design settings"}
+              </button>
             </div>
           )}
 
@@ -871,7 +1045,6 @@ export default function DashboardPage() {
                 )}
               </div>
 
-              {/* Inline preview */}
               <div className="rounded-xl overflow-hidden shadow-lg" style={{ border: "1px solid var(--cream-dark)" }}>
                 {/* Browser chrome */}
                 <div className="flex items-center gap-2 px-4 py-2.5" style={{ background: "var(--cream-dark)" }}>
@@ -884,11 +1057,11 @@ export default function DashboardPage() {
                 {/* Preview content */}
                 <div className="bg-white max-h-[70vh] overflow-y-auto">
                   {/* Hero */}
-                  <div className="relative h-56 sm:h-72 flex items-center justify-center text-center"
+                  <div className={`relative flex items-center justify-center text-center ${pageLayout === "modern" ? "h-64 items-end" : pageLayout === "minimal" ? "h-40" : "h-56 sm:h-72"}`}
                     style={{ background: user?.hero_image ? undefined : "linear-gradient(135deg, #2C2C2C 0%, #4A4A4A 100%)" }}>
                     {user?.hero_image && <img src={user.hero_image} alt="" className="absolute inset-0 w-full h-full object-cover" />}
                     <div className="absolute inset-0 bg-black/40" />
-                    <div className="relative z-10 px-6 text-white">
+                    <div className={`relative z-10 px-6 text-white ${pageLayout === "modern" ? "text-left pb-6 pl-8" : ""}`}>
                       <h2 className="text-2xl sm:text-4xl font-bold mb-2" style={{ fontFamily: "var(--font-serif)" }}>
                         {user?.restaurant_name || "Your Restaurant"}
                       </h2>

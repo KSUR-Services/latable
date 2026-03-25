@@ -227,15 +227,13 @@ export default function DemoPageClient() {
                   <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--charcoal)" }}>Votre nom *</label>
                   <input value={resForm.guest_name} onChange={e => setResForm(f => ({ ...f, guest_name: e.target.value }))}
                     required placeholder="Jean Dupont"
-                    className="w-full px-4 py-3 rounded-xl text-sm outline-none border transition-colors focus:border-[var(--terracotta)]"
-                    style={{ borderColor: "var(--cream-dark)", color: "var(--charcoal)" }} />
+                    className="lt-input w-full" />
                 </div>
                 <div>
                   <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--charcoal)" }}>Email</label>
                   <input type="email" value={resForm.guest_email} onChange={e => setResForm(f => ({ ...f, guest_email: e.target.value }))}
                     placeholder="jean@email.com"
-                    className="w-full px-4 py-3 rounded-xl text-sm outline-none border transition-colors focus:border-[var(--terracotta)]"
-                    style={{ borderColor: "var(--cream-dark)", color: "var(--charcoal)" }} />
+                    className="lt-input w-full" />
                 </div>
               </div>
 
@@ -244,22 +242,19 @@ export default function DemoPageClient() {
                   <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--charcoal)" }}>Date *</label>
                   <input type="date" value={resForm.reservation_date} onChange={e => setResForm(f => ({ ...f, reservation_date: e.target.value }))}
                     required
-                    className="w-full px-4 py-3 rounded-xl text-sm outline-none border transition-colors focus:border-[var(--terracotta)]"
-                    style={{ borderColor: "var(--cream-dark)", color: "var(--charcoal)" }} />
+                    className="lt-input w-full" />
                 </div>
                 <div>
                   <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--charcoal)" }}>Heure *</label>
                   <select value={resForm.reservation_time} onChange={e => setResForm(f => ({ ...f, reservation_time: e.target.value }))}
-                    className="w-full px-4 py-3 rounded-xl text-sm outline-none border transition-colors focus:border-[var(--terracotta)]"
-                    style={{ borderColor: "var(--cream-dark)", color: "var(--charcoal)" }}>
+                    className="lt-select w-full">
                     {RESTAURANT.time_slots.map(t => <option key={t} value={t}>{t}</option>)}
                   </select>
                 </div>
                 <div>
                   <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--charcoal)" }}>Convives *</label>
                   <select value={resForm.party_size} onChange={e => setResForm(f => ({ ...f, party_size: parseInt(e.target.value) }))}
-                    className="w-full px-4 py-3 rounded-xl text-sm outline-none border transition-colors focus:border-[var(--terracotta)]"
-                    style={{ borderColor: "var(--cream-dark)", color: "var(--charcoal)" }}>
+                    className="lt-select w-full">
                     {Array.from({ length: RESTAURANT.max_party_size }, (_, i) => i + 1).map(n => (
                       <option key={n} value={n}>{n} {n === 1 ? "personne" : "personnes"}</option>
                     ))}
@@ -272,8 +267,7 @@ export default function DemoPageClient() {
                 <textarea value={resForm.notes} onChange={e => setResForm(f => ({ ...f, notes: e.target.value }))}
                   placeholder="Allergies, occasion spéciale, préférence de table..."
                   rows={3}
-                  className="w-full px-4 py-3 rounded-xl text-sm outline-none border transition-colors resize-none focus:border-[var(--terracotta)]"
-                  style={{ borderColor: "var(--cream-dark)", color: "var(--charcoal)" }} />
+                  className="lt-input w-full resize-none" />
               </div>
 
               <button type="submit"

@@ -246,3 +246,206 @@ summary:focus-visible {
 .animate-pulse {
   animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
+
+/* ============================================================= */
+/* La Table Custom Form Elements                                  */
+/* ============================================================= */
+
+/* --- Text Inputs, Textareas, Date, Time, Number --- */
+.lt-input {
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  background: var(--warm-white);
+  border: 1.5px solid var(--cream-dark);
+  color: var(--charcoal);
+  font-family: 'DM Sans', sans-serif;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.lt-input::placeholder {
+  color: var(--charcoal-light);
+  opacity: 0.5;
+}
+.lt-input:focus {
+  border-color: var(--terracotta);
+  box-shadow: 0 0 0 3px rgba(196, 112, 75, 0.12);
+}
+.lt-input:hover:not(:focus) {
+  border-color: var(--terracotta-light);
+}
+
+/* Date and time inputs - fix native browser inconsistencies */
+.lt-input[type="date"],
+.lt-input[type="time"] {
+  min-height: 42px;
+}
+.lt-input[type="date"]::-webkit-calendar-picker-indicator,
+.lt-input[type="time"]::-webkit-calendar-picker-indicator {
+  opacity: 0.5;
+  cursor: pointer;
+  filter: none;
+}
+.lt-input[type="date"]::-webkit-calendar-picker-indicator:hover,
+.lt-input[type="time"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 0.8;
+}
+
+/* Number input - hide spinner on non-focus */
+.lt-input[type="number"]::-webkit-inner-spin-button,
+.lt-input[type="number"]::-webkit-outer-spin-button {
+  opacity: 0.5;
+}
+
+/* --- Custom Select / Dropdown --- */
+.lt-select {
+  padding: 10px 36px 10px 16px;
+  border-radius: 12px;
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  background: var(--warm-white);
+  border: 1.5px solid var(--cream-dark);
+  color: var(--charcoal);
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234A4A4A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px;
+}
+.lt-select:focus {
+  border-color: var(--terracotta);
+  box-shadow: 0 0 0 3px rgba(196, 112, 75, 0.12);
+}
+.lt-select:hover:not(:focus) {
+  border-color: var(--terracotta-light);
+}
+.lt-select option {
+  padding: 8px 12px;
+  background: var(--warm-white);
+  color: var(--charcoal);
+}
+
+/* --- Custom Checkbox --- */
+.lt-checkbox {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--cream-dark);
+  border-radius: 6px;
+  background: var(--warm-white);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+  position: relative;
+}
+.lt-checkbox:hover {
+  border-color: var(--terracotta-light);
+}
+.lt-checkbox:focus-visible {
+  border-color: var(--terracotta);
+  box-shadow: 0 0 0 3px rgba(196, 112, 75, 0.12);
+  outline: none;
+}
+.lt-checkbox:checked {
+  background: var(--terracotta);
+  border-color: var(--terracotta);
+}
+.lt-checkbox:checked::after {
+  content: '';
+  display: block;
+  width: 5px;
+  height: 9px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translateY(-1px) translateX(-0.5px);
+}
+
+/* Checkbox label wrapper */
+.lt-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+/* --- Custom Radio Button --- */
+.lt-radio {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--cream-dark);
+  border-radius: 50%;
+  background: var(--warm-white);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+.lt-radio:hover {
+  border-color: var(--terracotta-light);
+}
+.lt-radio:focus-visible {
+  border-color: var(--terracotta);
+  box-shadow: 0 0 0 3px rgba(196, 112, 75, 0.12);
+  outline: none;
+}
+.lt-radio:checked {
+  border-color: var(--terracotta);
+  background: var(--warm-white);
+}
+.lt-radio:checked::after {
+  content: '';
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--terracotta);
+}
+
+/* --- Global overrides for any remaining native inputs --- */
+input[type="checkbox"]:not(.lt-checkbox) {
+  accent-color: var(--terracotta);
+}
+input[type="radio"]:not(.lt-radio) {
+  accent-color: var(--terracotta);
+}
+select:not(.lt-select) {
+  accent-color: var(--terracotta);
+}
+
+/* Dark background variants */
+.dark-bg .lt-input,
+.dark-bg .lt-select {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: white;
+}
+.dark-bg .lt-input:focus,
+.dark-bg .lt-select:focus {
+  border-color: var(--terracotta-light);
+  box-shadow: 0 0 0 3px rgba(196, 112, 75, 0.2);
+}
+.dark-bg .lt-checkbox {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+.dark-bg .lt-checkbox:checked {
+  background: var(--terracotta);
+  border-color: var(--terracotta);
+}

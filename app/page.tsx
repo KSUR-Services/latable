@@ -704,10 +704,7 @@ function EmailCapturePopup() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={isFr ? "votre@email.com" : "your@email.com"}
-                className="flex-1 px-4 py-3 rounded-full text-sm outline-none transition-all"
-                style={{ background: "var(--warm-white)", border: "1.5px solid var(--cream-dark)", color: "var(--charcoal)" }}
-                onFocus={(e) => (e.target.style.borderColor = "var(--terracotta)")}
-                onBlur={(e) => (e.target.style.borderColor = "var(--cream-dark)")}
+                className="lt-input flex-1 !rounded-full"
               />
               <button type="submit" disabled={submitting} className="btn-primary !text-sm !px-6 !py-3 shrink-0 justify-center disabled:opacity-60">
                 {submitting ? "..." : (isFr ? "Envoyer" : "Send")}
